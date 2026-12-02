@@ -30,7 +30,7 @@ jobs:
         arn:aws:kms:us-east-1:658956600833:key/mrk-80bd8ecdcd4342aebd84b7dc9da498a7
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
 
       - name: Configure AWS Credentials for Tests
         uses: aws-actions/configure-aws-credentials@v4
