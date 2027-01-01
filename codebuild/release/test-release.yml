@@ -38,13 +38,15 @@ batch:
       buildspec: codebuild/release/validate-api-compatibility.yml
       env:
         variables:
-          PIP_INDEX_URL: https://test.pypi.org/simple/
-          PIP_EXTRA_INDEX_URL: https://pypi.python.org/simple/
+          # Only aws-encryption-sdk-cli itself is installed from this index.
+          # The validate buildspecs resolve every other package from PyPI alone.
+          SDK_INDEX_URL: https://test.pypi.org/simple/
     - identifier: validate_staging_release_examples
       depend-on:
         - release_to_staging
       buildspec: codebuild/release/validate-examples.yml
       env:
         variables:
-          PIP_INDEX_URL: https://test.pypi.org/simple/
-          PIP_EXTRA_INDEX_URL: https://pypi.python.org/simple/
+          # Only aws-encryption-sdk-cli itself is installed from this index.
+          # The validate buildspecs resolve every other package from PyPI alone.
+          SDK_INDEX_URL: https://test.pypi.org/simple/
