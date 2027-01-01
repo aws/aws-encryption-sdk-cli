@@ -22,7 +22,16 @@ phases:
       - |
         while [ $NUM_RETRIES -gt 0 ]
         do
-          tox -e py3-awses_cli_${VERSION}
+          # Download only aws-encryption-sdk-cli==$VERSION from SDK_INDEX_URL, with no
+          # dependencies, into a local package index. tox and every pip install it runs then
+          # use PyPI plus that local index (tox passes PIP_INDEX_URL and PIP_EXTRA_INDEX_URL
+          # through), so no other package can come from SDK_INDEX_URL.
+          STAGED="$CODEBUILD_SRC_DIR/staged-release-index"
+          rm -rf "$STAGED" && mkdir -p "$STAGED/aws-encryption-sdk-cli"
+          env -u PIP_INDEX_URL -u PIP_EXTRA_INDEX_URL pip download --no-deps --only-binary=:all: \
+            --index-url "$SDK_INDEX_URL" --dest "$STAGED/aws-encryption-sdk-cli" "aws-encryption-sdk-cli==$VERSION" \
+            && (cd "$STAGED/aws-encryption-sdk-cli" && for f in *.whl; do echo "<a href=\"$f\">$f</a>"; done > index.html) \
+            && PIP_INDEX_URL=https://pypi.org/simple/ PIP_EXTRA_INDEX_URL="file://$STAGED" tox -e py3-awses_cli_${VERSION}
           if [ $? -eq 0 ]; then
             break
           fi
